@@ -1,3 +1,5 @@
+import tkinter as tk
+from tkinter import filedialog
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -22,7 +24,7 @@ def copiar_imagem(caminho):
     win32clipboard.SetClipboardData(win32clipboard.CF_DIB, data)
     win32clipboard.CloseClipboard()
 
-def espera_aleatoria(minimo=1, maximo=5):
+def espera_aleatoria(minimo=3, maximo=8):
     """Espera um tempo aleatório para simular comportamento humano."""
     tempo = random.uniform(minimo, maximo)
     time.sleep(tempo)
@@ -31,19 +33,31 @@ def digitar_humano(elemento, texto):
     """Digita o texto caractere por caractere com delays aleatórios."""
     for char in texto:
         elemento.send_keys(char)
-        time.sleep(random.uniform(0.05, 0.1))
+        time.sleep(random.uniform(0.05, 0.15))
 
 numeros = []
 mensagens = []
 
+import tkinter as tk
+from tkinter import filedialog
+
 print("=== Cadastro de números ===")
-caminho_txt = input("Caminho do arquivo .txt com os números: ").strip()
+root = tk.Tk()
+root.withdraw()  # Esconde a janela principal do tkinter
+caminho_txt = filedialog.askopenfilename(
+    title="Selecione o arquivo de contatos",
+    filetypes=[("Arquivos de texto", "*.txt")]
+)
+
+if not caminho_txt:
+    print("Nenhum arquivo selecionado. Cancelado.")
+    exit()
 
 with open(caminho_txt, "r") as f:
     numeros = [linha.strip() for linha in f.readlines() if linha.strip()]
 
 # Embaralha a ordem dos contatos para parecer mais humano
-# random.shuffle(numeros)
+random.shuffle(numeros)
 
 print(f"{len(numeros)} número(s) carregado(s).")
 
@@ -105,7 +119,7 @@ for numero in numeros:
         copiar_imagem(caminho_imagem)
         box = obter_box()
         box.send_keys(Keys.CONTROL, 'v')
-        espera_aleatoria(1, 3)
+        espera_aleatoria(2, 4)
 
         # Campo de legenda da imagem
         legenda = wait.until(EC.presence_of_element_located((
@@ -114,26 +128,26 @@ for numero in numeros:
         driver.execute_script("arguments[0].click();", legenda)
         espera_aleatoria(1, 2)
         legenda.send_keys(Keys.ENTER)
-        espera_aleatoria(1, 3)
+        espera_aleatoria(3, 6)
 
     # 2. Envia as mensagens de texto depois
     for mensagem in mensagens:
         print(f"Enviando para {numero}: {mensagem}")
         box = obter_box()
         digitar_humano(box, mensagem)
-        espera_aleatoria(1, 3)
+        espera_aleatoria(1, 2)
         box.send_keys(Keys.ENTER)
-        espera_aleatoria(1, 3)
+        espera_aleatoria(3, 7)
 
     contador += 1
 
     # Pausa longa a cada 10 contatos para evitar bloqueio
     if contador % 10 == 0:
-        pausa = random.uniform(30, 60)
+        pausa = random.uniform(60, 120)
         print(f"\n⏸ Pausa de {pausa:.0f}s após {contador} contatos para evitar bloqueio...\n")
         time.sleep(pausa)
     else:
-        espera_aleatoria(5, 10)
+        espera_aleatoria(5, 15)
 
 print("\nTodos os envios concluídos!")
 driver.quit()
